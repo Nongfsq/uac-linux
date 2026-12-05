@@ -77,9 +77,9 @@ pub fn left(duration: SignedDuration) -> String {
 
 /// Local end time: "14:30" today, "tomorrow 01:30" otherwise.
 pub fn until(at: Timestamp, now: Timestamp, tz: &TimeZone) -> String {
-    let at = at.to_zoned(tz.clone());
+    let at = at.to_zoned_datetime(tz.clone());
     let time = at.strftime("%H:%M").to_string();
-    if at.date() == now.to_zoned(tz.clone()).date() {
+    if at.date() == now.to_zoned_datetime(tz.clone()).date() {
         fl!("day-today", time = time)
     } else {
         fl!("day-tomorrow", time = time)

@@ -28,7 +28,7 @@ pub fn expiry(text: &str) -> Option<Timestamp> {
         return None;
     }
     let civil = DateTime::strptime("%Y%m%d%H%M%S", digits).ok()?;
-    civil.to_zoned(TimeZone::UTC).ok().map(|z| z.timestamp())
+    TimeZone::UTC.to_timestamp(civil).ok()
 }
 
 #[cfg(test)]

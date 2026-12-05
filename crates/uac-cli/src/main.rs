@@ -109,7 +109,7 @@ fn act(action: Action) -> u8 {
 }
 
 fn local(at: Timestamp) -> String {
-    at.to_zoned(TimeZone::system())
+    at.to_zoned_datetime(TimeZone::system())
         .strftime("%Y-%m-%d %H:%M %Z")
         .to_string()
 }
