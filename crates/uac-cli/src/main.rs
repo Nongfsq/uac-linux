@@ -4,6 +4,8 @@
 //! every process you own run sudo without a password until it expires;
 //! sudo re-reads /etc/sudoers.d on every call, so nothing needs a restart.
 
+mod fingerprint;
+
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::process::{Command, ExitCode};
@@ -17,6 +19,8 @@ use uac_core::paths::{CONF, LIBEXEC, POLICY, STATE, SYMBOLIC_ICONS};
 use uac_core::state::State;
 use uac_core::{MIN_HOURS, VERSION};
 use uac_i18n::{cli as t, doctor as d};
+
+use crate::fingerprint::Fingerprint;
 
 fn command(hints: Hints) -> clap::Command {
     let hours = Arg::new("hours").value_parser(value_parser!(u32)).help(t::on_hours(
@@ -186,6 +190,10 @@ impl Doctor {
     fn warn(&mut self, ok: bool, text: &str) {
         self.report(ok, text, true);
     }
+    /// A fact about this machine that is neither a problem nor a warning.
+    fn info(&mut self, text: &str) {
+        println!("[info] {text}");
+    }
     fn report(&mut self, ok: bool, text: &str, warn_only: bool) {
         let mark = match (ok, warn_only) {
             (true, _) => "ok  ",
@@ -257,6 +265,18 @@ fn doctor() -> u8 {
     doc.warn(!state.active || left.is_some(), &d::state_agrees());
     if left.is_none() && client::sudo_passwordless_now() {
         doc.warn(false, &d::other_nopasswd());
+    }
+    let user = Command::new("id")
+        .arg("-un")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    match fingerprint::detect(&user) {
+        Fingerprint::Available { fingers } => doc.check(true, &d::fingerprint_available(fingers)),
+        Fingerprint::NoReader => doc.info(&d::fingerprint_no_reader()),
+        Fingerprint::NotEnrolled => doc.info(&d::fingerprint_not_enrolled()),
+        Fingerprint::NotInPam => doc.info(&d::fingerprint_not_in_pam()),
+        Fingerprint::Unknown(detail) => doc.info(&d::fingerprint_unknown(&detail)),
     }
     let groups = Command::new("id")
         .arg("-nG")

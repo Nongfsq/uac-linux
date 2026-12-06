@@ -67,6 +67,14 @@ doctor-unit = { $unit } is { $want } (now: { $now })
 doctor-state-agrees = the state file agrees with the clock (cleanup runs every minute)
 doctor-other-nopasswd = no uac grant, yet 'sudo -n true' works: another NOPASSWD rule exists in sudoers; uac cannot limit that one
 doctor-docker = you are in the 'docker' group, which is root-equivalent without sudo
+doctor-fingerprint-available = { $fingers ->
+    [one] a fingerprint can approve a grant (1 finger enrolled); the password still works
+   *[other] a fingerprint can approve a grant ({ $fingers } fingers enrolled); the password still works
+}
+doctor-fingerprint-no-reader = no fingerprint reader; a grant asks for the password
+doctor-fingerprint-not-enrolled = fingerprint reader found, but no finger is enrolled for you; enroll one in Settings → System → Users (or fprintd-enroll) to approve a grant by finger
+doctor-fingerprint-not-in-pam = a finger is enrolled, but polkit's PAM stack does not ask for it, so a grant asks for the password; to use it: sudo pam-auth-update --enable fprintd
+doctor-fingerprint-unknown = could not ask fprintd whether a fingerprint can approve a grant: { $detail }
 doctor-summary = { $problems ->
     [one] 1 problem
    *[other] { $problems } problems

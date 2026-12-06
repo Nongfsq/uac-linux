@@ -65,6 +65,11 @@ doctor-unit = { $unit } 应为 { $want }（当前：{ $now }）
 doctor-state-agrees = 状态文件与时间一致（清理每分钟运行一次）
 doctor-other-nopasswd = 没有 uac 授权，'sudo -n true' 却能免密：sudoers 里有别的 NOPASSWD 规则，uac 管不了它
 doctor-docker = 你在 'docker' 组里，这本身就等同 root，不经过 sudo
+doctor-fingerprint-available = 开启时可以用指纹确认（已录入 { $fingers } 根手指），密码仍然可用
+doctor-fingerprint-no-reader = 没有指纹读取器，开启时输入密码
+doctor-fingerprint-not-enrolled = 找到了指纹读取器，但你还没有录入指纹；在 设置 → 系统 → 用户 里录入（或运行 fprintd-enroll）后，开启时就能用指纹确认
+doctor-fingerprint-not-in-pam = 已经录入指纹，但 polkit 的 PAM 配置没有用它，所以开启时仍要密码；要启用：sudo pam-auth-update --enable fprintd
+doctor-fingerprint-unknown = 无法向 fprintd 确认能否用指纹开启：{ $detail }
 doctor-summary = { $problems } 个问题，{ $warnings } 个警告
 
 ## Top bar
