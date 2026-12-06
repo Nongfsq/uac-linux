@@ -220,6 +220,21 @@ pub mod doctor {
     pub fn docker() -> String {
         fl!("doctor-docker")
     }
+    pub fn fingerprint_available(fingers: usize) -> String {
+        fl!("doctor-fingerprint-available", fingers = fingers)
+    }
+    pub fn fingerprint_no_reader() -> String {
+        fl!("doctor-fingerprint-no-reader")
+    }
+    pub fn fingerprint_not_enrolled() -> String {
+        fl!("doctor-fingerprint-not-enrolled")
+    }
+    pub fn fingerprint_not_in_pam() -> String {
+        fl!("doctor-fingerprint-not-in-pam")
+    }
+    pub fn fingerprint_unknown(detail: &str) -> String {
+        fl!("doctor-fingerprint-unknown", detail = detail)
+    }
     pub fn summary(problems: u32, warnings: u32) -> String {
         fl!("doctor-summary", problems = problems, warnings = warnings)
     }

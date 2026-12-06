@@ -49,6 +49,10 @@ fn renders_english_and_chinese() {
         error(&UacError::HoursOutOfRange { min: 1, max: 4 }),
         "Hours must be between 1 and 4."
     );
+    assert_eq!(
+        doctor::fingerprint_available(1),
+        "a fingerprint can approve a grant (1 finger enrolled); the password still works"
+    );
     init_with(&["zh-CN"]);
     assert_eq!(tray::grant(6, true, true), "改为从现在起 6 小时（默认）");
     assert_eq!(left(SignedDuration::from_mins(342)), "5 小时 42 分");

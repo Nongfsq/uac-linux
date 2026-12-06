@@ -41,6 +41,7 @@ bash uac-linux/scripts/install.sh
 
 - 授权就是一条带 `NOTAFTER` 的 sudoers 规则，到点由 sudo 自己失效。
 - 每次开启和关闭都记进 journal（标签 `uac-linux`）。
+- 开启走 polkit 验证窗口，用的是系统的登录验证配置：如果 `fprintd` 录入了你的指纹，并且 PAM 像给 `sudo` 那样用上了它，这里也能用指纹确认，密码仍可作为后备。没有指纹读取器的机器不受影响。`uac doctor` 会说明属于哪种情况。
 - 授权期间，你账户下的所有程序都能用 root。
 - 顶栏开关是 systemd 用户服务 `uac-tray.service`，登录时启动：崩溃后几秒内自动恢复，注销时一起停止（日志：`journalctl --user -u uac-tray`）。重复启动的第二份会自己退出。
 
