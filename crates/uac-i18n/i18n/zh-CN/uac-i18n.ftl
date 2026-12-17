@@ -64,6 +64,7 @@ doctor-icons = 已安装顶栏图标（否则顶栏会用系统自带图标）
 doctor-unit = { $unit } 应为 { $want }（当前：{ $now }）
 doctor-state-agrees = 状态文件与时间一致（清理每分钟运行一次）
 doctor-other-nopasswd = 没有 uac 授权，'sudo -n true' 却能免密：sudoers 里有别的 NOPASSWD 规则，uac 管不了它
+doctor-sudo-validate = 授权期间 'sudo -v' 不要密码（topgrade 等工具会先运行它）；如果不通过，说明这次授权是旧版 uac-linux 开的：先 'uac off' 再 'uac on' 一次
 doctor-docker = 你在 'docker' 组里，这本身就等同 root，不经过 sudo
 doctor-fingerprint-available = 开启时可以用指纹确认（已录入 { $fingers } 根手指），密码仍然可用
 doctor-fingerprint-no-reader = 没有指纹读取器，开启时输入密码

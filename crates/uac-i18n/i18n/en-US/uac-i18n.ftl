@@ -66,6 +66,7 @@ doctor-icons = top-bar icons are installed (otherwise the tray uses a stock icon
 doctor-unit = { $unit } is { $want } (now: { $now })
 doctor-state-agrees = the state file agrees with the clock (cleanup runs every minute)
 doctor-other-nopasswd = no uac grant, yet 'sudo -n true' works: another NOPASSWD rule exists in sudoers; uac cannot limit that one
+doctor-sudo-validate = 'sudo -v' needs no password during the grant (topgrade and similar tools run it first); if not, an older uac-linux made this grant: run 'uac off' and 'uac on' once
 doctor-docker = you are in the 'docker' group, which is root-equivalent without sudo
 doctor-fingerprint-available = { $fingers ->
     [one] a fingerprint can approve a grant (1 finger enrolled); the password still works

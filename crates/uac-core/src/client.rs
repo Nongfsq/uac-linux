@@ -77,8 +77,18 @@ fn parse(code: Option<i32>, stdout: &[u8], stderr: &[u8]) -> Outcome {
 
 /// Whether `sudo -n true` works right now, for whatever reason.
 pub fn sudo_passwordless_now() -> bool {
+    sudo_succeeds(&["-n", "true"])
+}
+
+/// Whether `sudo -n -v` works right now. Tools such as topgrade run
+/// `sudo -v` first; it follows `verifypw`, not the NOPASSWD of one entry.
+pub fn sudo_validate_passwordless_now() -> bool {
+    sudo_succeeds(&["-n", "-v"])
+}
+
+fn sudo_succeeds(args: &[&str]) -> bool {
     Command::new("sudo")
-        .args(["-n", "true"])
+        .args(args)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

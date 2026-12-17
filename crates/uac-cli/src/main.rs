@@ -263,6 +263,9 @@ fn doctor() -> u8 {
     let state = State::read(Path::new(STATE));
     let left = state.remaining(Timestamp::now());
     doc.warn(!state.active || left.is_some(), &d::state_agrees());
+    if left.is_some() {
+        doc.warn(client::sudo_validate_passwordless_now(), &d::sudo_validate());
+    }
     if left.is_none() && client::sudo_passwordless_now() {
         doc.warn(false, &d::other_nopasswd());
     }

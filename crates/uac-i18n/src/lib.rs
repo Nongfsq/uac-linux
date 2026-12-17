@@ -217,6 +217,9 @@ pub mod doctor {
     pub fn other_nopasswd() -> String {
         fl!("doctor-other-nopasswd")
     }
+    pub fn sudo_validate() -> String {
+        fl!("doctor-sudo-validate")
+    }
     pub fn docker() -> String {
         fl!("doctor-docker")
     }
