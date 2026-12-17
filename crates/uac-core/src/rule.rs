@@ -11,10 +11,21 @@ pub fn notafter_stamp(at: Timestamp) -> String {
     at.strftime("%Y%m%d%H%M%SZ").to_string()
 }
 
+/// The rule file for one grant.
+///
+/// `sudo -v` (what topgrade and other tools run first to cache credentials)
+/// skips the password only when every sudoers entry of the user is NOPASSWD
+/// (`verifypw=all`), and the stock `%sudo` entry never is. `verifypw=any`
+/// lets the grant cover `sudo -v` too. It lives in this file, so it goes
+/// away with the grant. Between the `NOTAFTER` expiry and the cleanup run
+/// (at most a minute) `sudo -v` still exits 0, but it caches nothing: sudo
+/// writes no credential timestamp for an entry that needs no password, so
+/// the next real command asks for the password again.
 pub fn render(user: &str, grant_id: &str, start: Timestamp, expires: Timestamp, hours: u32) -> String {
     format!(
         "# Managed by uac-linux {VERSION}. Do not edit; use 'uac off' to remove.\n\
          # grant {grant_id}: {start} -> {expires} ({hours} h)\n\
+         Defaults:{user} verifypw=any\n\
          {user} ALL=(ALL:ALL) NOTAFTER={stamp} NOPASSWD: ALL\n",
         stamp = notafter_stamp(expires),
     )
@@ -41,6 +52,7 @@ mod tests {
         let end: Timestamp = "2026-11-04T14:00:00Z".parse().unwrap();
         let text = render("alice", "abc", start, end, 6);
         assert!(text.contains("alice ALL=(ALL:ALL) NOTAFTER=20261104140000Z NOPASSWD: ALL\n"));
+        assert!(text.contains("\nDefaults:alice verifypw=any\n"));
         assert_eq!(expiry(&text), Some(end));
     }
 

@@ -40,6 +40,7 @@ bash uac-linux/scripts/install.sh
 ## 原理
 
 - 授权就是一条带 `NOTAFTER` 的 sudoers 规则，到点由 sudo 自己失效。
+- 同一个文件还为你设置了 `verifypw=any`，所以 topgrade 等工具开头执行的 `sudo -v` 在授权期间也不要密码；它随授权一起删除。
 - 每次开启和关闭都记进 journal（标签 `uac-linux`）。
 - 开启走 polkit 验证窗口，用的是系统的登录验证配置：如果 `fprintd` 录入了你的指纹，并且 PAM 像给 `sudo` 那样用上了它，这里也能用指纹确认，密码仍可作为后备。没有指纹读取器的机器不受影响。`uac doctor` 会说明属于哪种情况。
 - 授权期间，你账户下的所有程序都能用 root。

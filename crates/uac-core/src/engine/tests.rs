@@ -132,6 +132,8 @@ fn grant_writes_rule_with_notafter_and_state() {
         t.rule_text()
             .contains("alice ALL=(ALL:ALL) NOTAFTER=20261104140000Z NOPASSWD: ALL")
     );
+    // `sudo -v` must not ask for the password while the grant is active.
+    assert!(t.rule_text().contains("Defaults:alice verifypw=any\n"));
     let mode = fs::metadata(t.paths.rule()).unwrap().permissions().mode() & 0o777;
     assert_eq!(mode, 0o440);
     assert!(state.active);
