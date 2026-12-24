@@ -6,7 +6,7 @@ Facts for agents and Skills. Rules live in [AGENTS.md](../../AGENTS.md).
 
 - Rust 2024 workspace, minimum Rust 1.89 (`File::lock`). `Cargo.lock` is committed.
 - Target: Ubuntu with GNOME and the bundled AppIndicator extension, systemd,
-  classic sudo (`sudo.ws`), polkit (`pkexec`).
+  classic sudo (`sudo.ws`), polkit (`pkexec`). Server mode needs no GNOME or polkit.
 
 | Crate | Binary | Role | Key dependencies |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Facts for agents and Skills. Rules live in [AGENTS.md](../../AGENTS.md).
 | Validate (the one gate) | `bash scripts/check.sh` |
 | Gate self-test | `bash scripts/check.sh --self-test` |
 | Dependency licenses and advisories | `cargo deny check` |
-| Install or upgrade on this machine | `bash scripts/install.sh` |
+| Install or upgrade on this machine | `bash scripts/install.sh` (`--server` without a desktop) |
 | Uninstall | `bash scripts/uninstall.sh` |
 | Installed health check | `uac doctor` |
 

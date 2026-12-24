@@ -67,11 +67,22 @@ impl Config {
     }
 }
 
+/// How the CLI reaches the root helper.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Auth {
+    /// The desktop's polkit dialog. Its policy refuses remote sessions.
+    #[default]
+    Polkit,
+    /// sudo's own password prompt, for servers reached over SSH (`auth=sudo`).
+    Sudo,
+}
+
 /// What the CLI and the tray need from the config, with safe fallbacks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Hints {
     pub default_hours: u32,
     pub max_hours: u32,
+    pub auth: Auth,
 }
 
 impl Hints {
@@ -85,9 +96,14 @@ impl Hints {
         let default_hours = get("default_hours")
             .filter(|h| (MIN_HOURS..=max_hours).contains(h))
             .unwrap_or(6.min(max_hours));
+        let auth = match pairs.get("auth") {
+            Some(&"sudo") => Auth::Sudo,
+            _ => Auth::Polkit,
+        };
         Self {
             default_hours,
             max_hours,
+            auth,
         }
     }
 }
@@ -111,21 +127,25 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("uac-hints-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let conf = dir.join("conf");
-        std::fs::write(&conf, "default_hours=30\nmax_hours=4 # short\n").unwrap();
+        std::fs::write(&conf, "default_hours=30\nmax_hours=4 # short\nauth=sudo\n").unwrap();
         assert_eq!(
             Hints::read(&conf),
             Hints {
                 default_hours: 4,
-                max_hours: 4
+                max_hours: 4,
+                auth: Auth::Sudo,
             }
         );
         assert_eq!(
             Hints::read(&dir.join("missing")),
             Hints {
                 default_hours: 6,
-                max_hours: 24
+                max_hours: 24,
+                auth: Auth::Polkit,
             }
         );
+        std::fs::write(&conf, "auth=magic\n").unwrap();
+        assert_eq!(Hints::read(&conf).auth, Auth::Polkit);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

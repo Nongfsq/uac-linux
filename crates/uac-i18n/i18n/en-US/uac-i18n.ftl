@@ -14,7 +14,7 @@ error-config-missing = { $path } is missing; run scripts/install.sh
 error-config-bad-user = { $path }: 'user' is missing or not a valid user name
 error-config-bad-number = { $path }: { $key } must be a whole number
 error-config-bad-range = { $path }: need 1 ≤ default_hours ≤ max_hours ≤ 24
-error-unknown-caller = The calling user is unknown; use 'uac on' (pkexec).
+error-unknown-caller = The calling user is unknown; use 'uac on'.
 error-no-account = uid { $uid } has no account
 error-wrong-user = Only '{ $allowed }' may be granted; you are '{ $caller }'.
 error-hours-not-number = Hours must be a whole number.
@@ -37,7 +37,7 @@ end-reason-state-mismatch = rule did not match the state file
 
 ## Command line
 
-cli-about = Time-limited passwordless sudo for this desktop.
+cli-about = Time-limited passwordless sudo for this computer.
 cli-on = Grant for HOURS (asks for your password)
 cli-on-hours = Hours, { $min } to { $max } (default { $default })
 cli-off = Revoke now
@@ -51,7 +51,7 @@ cli-status-on = ON   until { $until } ({ $left } left), grant { $grant }
 cli-status-off = OFF  sudo asks for a password as usual
 cli-status-last = { "     " }last grant ended { $at } ({ $reason })
 cli-status-other-nopasswd = note: 'sudo -n true' still works; another sudoers rule grants NOPASSWD (see 'uac doctor')
-cli-cancelled = uac: cancelled (the password dialog was dismissed or the password was wrong)
+cli-cancelled = uac: cancelled (the password prompt was dismissed or the password was not accepted)
 cli-failed = uac: { $detail }
 cli-logs-bad-since = uac: SINCE looks like 30m, 24h or 7d
 
@@ -61,6 +61,7 @@ doctor-classic-sudo = classic sudo is active (sudo → { $target }); sudo-rs has
 doctor-root-owned = { $path } is root-owned and not group/world-writable
 doctor-exists = { $path } exists
 doctor-polkit = polkit policy is installed ({ $path })
+doctor-server-mode = server mode (auth=sudo): a grant asks for your password in the terminal
 doctor-config = config is present ({ $path })
 doctor-icons = top-bar icons are installed (otherwise the tray uses a stock icon)
 doctor-unit = { $unit } is { $want } (now: { $now })

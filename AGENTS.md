@@ -1,7 +1,8 @@
 # AGENTS.md
 
 uac-linux: time-limited passwordless sudo for Ubuntu GNOME, switched from a
-raccoon in the top bar. Rust workspace; public repository.
+raccoon in the top bar, or from the command line on a server (`auth=sudo`).
+Rust workspace; public repository.
 
 Project profile: [docs/agents/project-profile.md](docs/agents/project-profile.md)
 

@@ -33,7 +33,9 @@ git clone https://github.com/Nongfsq/uac-linux.git
 bash uac-linux/scripts/install.sh
 ```
 
-Needs Ubuntu with GNOME, systemd, Rust 1.89+ (`sudo apt install cargo`), and an account in the `sudo` group. The installer switches `sudo` to classic sudo, because sudo-rs has no `NOTAFTER`.
+On a server without a desktop, add `--server`: only the command line is installed, `uac on` asks for your password in the terminal (so it works over SSH), and a grant lasts 1 hour by default, 4 at most.
+
+Needs Ubuntu (with GNOME for the top bar), systemd, Rust 1.89+ (`sudo apt install cargo`), and an account in the `sudo` group. The installer switches `sudo` to classic sudo, because sudo-rs has no `NOTAFTER`.
 
 Uninstall: `bash scripts/uninstall.sh`
 
@@ -43,6 +45,7 @@ Uninstall: `bash scripts/uninstall.sh`
 - The same file sets `verifypw=any` for you, so `sudo -v`, which tools such as topgrade run first, needs no password during the grant either. It is removed with the grant.
 - Every grant and revoke is written to the journal (tag `uac-linux`).
 - Turning it on goes through the polkit dialog, which uses the system login stack: if `fprintd` has your finger enrolled and PAM uses it, as it does for `sudo`, the finger works there and the password stays as the fallback. Without a reader nothing changes. `uac doctor` says which applies.
+- On a server `sudo` asks for the password instead, every time you turn a grant on. The desktop's polkit policy refuses remote sessions, so an SSH login cannot turn on a grant there.
 - While a grant is active, every process running as you can use root.
 - The top-bar switch runs as the user unit `uac-tray.service`, started at login: a crash brings it back within seconds and it stops at logout (`journalctl --user -u uac-tray`). A second copy exits quietly.
 

@@ -33,7 +33,9 @@ git clone https://github.com/Nongfsq/uac-linux.git
 bash uac-linux/scripts/install.sh
 ```
 
-需要 Ubuntu + GNOME、systemd、Rust 1.89 以上（`sudo apt install cargo`），账户在 `sudo` 组里。安装脚本会把 `sudo` 切到经典 sudo，因为 sudo-rs 不支持 `NOTAFTER`。
+没有桌面的服务器请加 `--server`：只装命令行，`uac on` 在终端里问密码，所以通过 SSH 也能用；默认开启 1 小时，最多 4 小时。
+
+需要 Ubuntu（顶栏图标需要 GNOME）、systemd、Rust 1.89 以上（`sudo apt install cargo`），账户在 `sudo` 组里。安装脚本会把 `sudo` 切到经典 sudo，因为 sudo-rs 不支持 `NOTAFTER`。
 
 卸载：`bash scripts/uninstall.sh`
 
@@ -43,6 +45,7 @@ bash uac-linux/scripts/install.sh
 - 同一个文件还为你设置了 `verifypw=any`，所以 topgrade 等工具开头执行的 `sudo -v` 在授权期间也不要密码；它随授权一起删除。
 - 每次开启和关闭都记进 journal（标签 `uac-linux`）。
 - 开启走 polkit 验证窗口，用的是系统的登录验证配置：如果 `fprintd` 录入了你的指纹，并且 PAM 像给 `sudo` 那样用上了它，这里也能用指纹确认，密码仍可作为后备。没有指纹读取器的机器不受影响。`uac doctor` 会说明属于哪种情况。
+- 在服务器上改由 `sudo` 问密码，每次开启都要输入。桌面版的 polkit 策略不接受远程会话，所以通过 SSH 登录桌面电脑时不能开启授权。
 - 授权期间，你账户下的所有程序都能用 root。
 - 顶栏开关是 systemd 用户服务 `uac-tray.service`，登录时启动：崩溃后几秒内自动恢复，注销时一起停止（日志：`journalctl --user -u uac-tray`）。重复启动的第二份会自己退出。
 
