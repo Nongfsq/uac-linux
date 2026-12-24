@@ -20,4 +20,5 @@ that lets a grant outlive its expiry or reach another account.
 Known and documented limits, not vulnerabilities: while a grant is active,
 every process running as the granted user can use root; membership in the
 `docker` group is root-equivalent; other NOPASSWD rules in sudoers are outside
-uac-linux's control.
+uac-linux's control. In server mode (`auth=sudo`) an active grant can be extended
+without the password, because sudo asks for none while it lasts.

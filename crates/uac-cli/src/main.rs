@@ -1,4 +1,4 @@
-//! uac: time-limited passwordless sudo for this desktop.
+//! uac: time-limited passwordless sudo for this computer.
 //!
 //! `uac` grants for the default time, `uac 3` for three hours. A grant lets
 //! every process you own run sudo without a password until it expires;
@@ -14,7 +14,7 @@ use clap::{Arg, ArgAction, ArgMatches, value_parser};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use uac_core::client::{self, Action, Outcome};
-use uac_core::config::Hints;
+use uac_core::config::{Auth, Hints};
 use uac_core::paths::{CONF, LIBEXEC, POLICY, STATE, SYMBOLIC_ICONS};
 use uac_core::state::State;
 use uac_core::{MIN_HOURS, VERSION};
@@ -76,12 +76,15 @@ fn main() -> ExitCode {
     }
     let matches = command(hints).get_matches_from(args);
     let code = match matches.subcommand() {
-        None => on(hints.default_hours),
-        Some(("on", m)) => on(m.get_one::<u32>("hours").copied().unwrap_or(hints.default_hours)),
-        Some(("off", _)) => act(Action::Revoke),
+        None => on(hints.default_hours, hints.auth),
+        Some(("on", m)) => on(
+            m.get_one::<u32>("hours").copied().unwrap_or(hints.default_hours),
+            hints.auth,
+        ),
+        Some(("off", _)) => act(Action::Revoke, hints.auth),
         Some(("status", m)) => status(m.get_flag("json")),
         Some(("logs", m)) => logs(m),
-        Some(("doctor", _)) => doctor(),
+        Some(("doctor", _)) => doctor(hints.auth),
         _ => {
             println!("uac-linux {VERSION}");
             0
@@ -90,12 +93,12 @@ fn main() -> ExitCode {
     ExitCode::from(code)
 }
 
-fn on(hours: u32) -> u8 {
-    act(Action::Grant(hours))
+fn on(hours: u32, auth: Auth) -> u8 {
+    act(Action::Grant(hours), auth)
 }
 
-fn act(action: Action) -> u8 {
-    match client::run(action) {
+fn act(action: Action, auth: Auth) -> u8 {
+    match client::run(action, auth) {
         Outcome::Done(_) => status(false),
         Outcome::Cancelled => {
             eprintln!("{}", t::cancelled());
@@ -224,7 +227,22 @@ fn systemctl(verb: &str, unit: &str) -> String {
         .unwrap_or_default()
 }
 
-fn doctor() -> u8 {
+fn report_fingerprint(doc: &mut Doctor) {
+    let user = Command::new("id")
+        .arg("-un")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    match fingerprint::detect(&user) {
+        Fingerprint::Available { fingers } => doc.check(true, &d::fingerprint_available(fingers)),
+        Fingerprint::NoReader => doc.info(&d::fingerprint_no_reader()),
+        Fingerprint::NotEnrolled => doc.info(&d::fingerprint_not_enrolled()),
+        Fingerprint::NotInPam => doc.info(&d::fingerprint_not_in_pam()),
+        Fingerprint::Unknown(detail) => doc.info(&d::fingerprint_unknown(&detail)),
+    }
+}
+
+fn doctor(auth: Auth) -> u8 {
     let mut doc = Doctor {
         problems: 0,
         warnings: 0,
@@ -244,12 +262,17 @@ fn doctor() -> u8 {
         root_owned_not_writable(Path::new(LIBEXEC)).unwrap_or(false),
         &d::root_owned(LIBEXEC),
     );
-    doc.check(Path::new(POLICY).exists(), &d::polkit(POLICY));
     doc.check(Path::new(CONF).exists(), &d::config(CONF));
-    let icons = ["on", "off"]
-        .iter()
-        .all(|s| Path::new(&format!("{SYMBOLIC_ICONS}/uac-linux-{s}-symbolic.svg")).exists());
-    doc.warn(icons, &d::icons());
+    match auth {
+        Auth::Polkit => {
+            doc.check(Path::new(POLICY).exists(), &d::polkit(POLICY));
+            let icons = ["on", "off"]
+                .iter()
+                .all(|s| Path::new(&format!("{SYMBOLIC_ICONS}/uac-linux-{s}-symbolic.svg")).exists());
+            doc.warn(icons, &d::icons());
+        }
+        Auth::Sudo => doc.info(&d::server_mode()),
+    }
     for (unit, verb, want) in [
         ("uac-linux-cleanup.timer", "is-active", "active"),
         ("uac-linux-cleanup.service", "is-enabled", "enabled"),
@@ -269,17 +292,9 @@ fn doctor() -> u8 {
     if left.is_none() && client::sudo_passwordless_now() {
         doc.warn(false, &d::other_nopasswd());
     }
-    let user = Command::new("id")
-        .arg("-un")
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_default();
-    match fingerprint::detect(&user) {
-        Fingerprint::Available { fingers } => doc.check(true, &d::fingerprint_available(fingers)),
-        Fingerprint::NoReader => doc.info(&d::fingerprint_no_reader()),
-        Fingerprint::NotEnrolled => doc.info(&d::fingerprint_not_enrolled()),
-        Fingerprint::NotInPam => doc.info(&d::fingerprint_not_in_pam()),
-        Fingerprint::Unknown(detail) => doc.info(&d::fingerprint_unknown(&detail)),
+    // The finger is asked for by the polkit dialog, which a server does not use.
+    if auth == Auth::Polkit {
+        report_fingerprint(&mut doc);
     }
     let groups = Command::new("id")
         .arg("-nG")
@@ -306,6 +321,7 @@ mod tests {
         let hints = Hints {
             default_hours: 6,
             max_hours: 24,
+            auth: Auth::Polkit,
         };
         let m = command(hints).try_get_matches_from(["uac", "on", "3"]).unwrap();
         assert_eq!(m.subcommand_matches("on").unwrap().get_one::<u32>("hours"), Some(&3));

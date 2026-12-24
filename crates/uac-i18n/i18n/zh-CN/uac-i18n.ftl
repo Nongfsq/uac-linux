@@ -12,7 +12,7 @@ error-config-missing = 缺少 { $path }，请运行 scripts/install.sh
 error-config-bad-user = { $path }：'user' 缺失或不是有效的用户名
 error-config-bad-number = { $path }：{ $key } 必须是整数
 error-config-bad-range = { $path }：需要 1 ≤ default_hours ≤ max_hours ≤ 24
-error-unknown-caller = 不知道是哪个用户发起的，请用 'uac on'（pkexec）。
+error-unknown-caller = 不知道是哪个用户发起的，请用 'uac on'。
 error-no-account = uid { $uid } 没有对应的账户
 error-wrong-user = 只有 '{ $allowed }' 可以开启，当前是 '{ $caller }'。
 error-hours-not-number = 小时数必须是整数。
@@ -49,7 +49,7 @@ cli-status-on = 开启  到 { $until }（剩 { $left }），授权 { $grant }
 cli-status-off = 关闭  sudo 照常需要密码
 cli-status-last = { "      " }上次授权于 { $at } 结束（{ $reason }）
 cli-status-other-nopasswd = 提示：'sudo -n true' 仍然免密，说明 sudoers 里还有别的 NOPASSWD 规则（见 'uac doctor'）
-cli-cancelled = uac：已取消（关闭了密码窗口或密码错误）
+cli-cancelled = uac：已取消（没有输入密码，或密码没有通过）
 cli-failed = uac：{ $detail }
 cli-logs-bad-since = uac：时间范围应写成 30m、24h 或 7d
 
@@ -59,6 +59,7 @@ doctor-classic-sudo = 当前是经典 sudo（sudo → { $target }）；sudo-rs �
 doctor-root-owned = { $path } 属于 root，且组和其他用户不可写
 doctor-exists = { $path } 存在
 doctor-polkit = 已安装 polkit 策略（{ $path }）
+doctor-server-mode = 服务器模式（auth=sudo）：开启时在终端里输入密码
 doctor-config = 配置文件存在（{ $path }）
 doctor-icons = 已安装顶栏图标（否则顶栏会用系统自带图标）
 doctor-unit = { $unit } 应为 { $want }（当前：{ $now }）

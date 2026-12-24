@@ -18,7 +18,7 @@ use ksni::blocking::TrayMethods;
 use ksni::menu::{MenuItem, StandardItem};
 use notify_rust::{Notification, Urgency};
 use uac_core::client::{self, Action, Outcome};
-use uac_core::config::Hints;
+use uac_core::config::{Auth, Hints};
 use uac_core::paths::{CONF, STATE, SYMBOLIC_ICONS};
 use uac_core::state::{EndReason, State};
 use uac_i18n::tray as t;
@@ -227,7 +227,7 @@ fn open_logs() {
 
 fn perform(handle: &ksni::blocking::Handle<UacTray>, action: Action) {
     handle.update(|tray| tray.busy = true);
-    let outcome = client::run(action);
+    let outcome = client::run(action, Auth::Polkit);
     handle.update(|tray| tray.busy = false);
     match outcome {
         Outcome::Done(state) => {
